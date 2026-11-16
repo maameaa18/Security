@@ -1,0 +1,95 @@
+:root {
+    /* Colors */
+    --bg: #0b1220;
+    --surface: #131c2e;
+    --border: #22304a;
+    --text: #e6edf7;
+    --text-muted: #8a9bb8;
+    --primary: #3b82f6;
+
+    /* Severity colors (we'll use these for findings) */
+    --severity-high: #ef4444;
+    --severity-medium: #f59e0b;
+    --severity-low: #22c55e;
+
+    /* Spacing and shape */
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+
+/* ---------- Layout ---------- */
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+}
+
+.sidebar__brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 32px;
+    padding: 0 12px;
+}
+
+.sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-link {
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.nav-link.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar__title {
+    font-size: 1.25rem;
+}
+
+.content {
+    padding: 32px;
+}
