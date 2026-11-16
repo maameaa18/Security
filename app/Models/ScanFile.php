@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ScanFile extends Model
 {
+    // The scan_files table has created_at but no updated_at column.
+    const UPDATED_AT = null;
+
     protected $fillable = [
         'scan_id',
         'original_filename',

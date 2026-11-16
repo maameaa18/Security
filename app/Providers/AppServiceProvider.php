@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\Analyzer;
+use App\Services\PlaceholderAnalyzer;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Which analyzer the scan workflow uses. When David's analyzer is
+        // ready, swap PlaceholderAnalyzer for his class on this one line.
+        $this->app->bind(Analyzer::class, PlaceholderAnalyzer::class);
     }
 
     /**
