@@ -1,0 +1,36 @@
+rules:
+  - id: securescope.command-injection
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      User input reaches an operating system command, so an attacker could
+      run their own commands on the server.
+    metadata:
+      title: Possible Command Injection
+      cwe: "CWE-78"
+      risk: Critical
+      fix: >-
+        Avoid shell commands where a PHP function exists. If one is needed,
+        wrap every user-supplied argument in escapeshellarg().
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: exec($CMD, ...)
+              - pattern: system($CMD, ...)
+              - pattern: shell_exec($CMD)
+              - pattern: passthru($CMD, ...)
+              - pattern: popen($CMD, ...)
+              - pattern: proc_open($CMD, ...)
+          - focus-metavariable: $CMD
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: escapeshellarg(...)
+          - pattern: intval(...)
+          - pattern: (int) $X

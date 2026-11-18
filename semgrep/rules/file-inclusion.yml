@@ -1,0 +1,30 @@
+rules:
+  - id: securescope.file-inclusion
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      User input decides which file is included, so an attacker could load
+      and run a file of their choosing, or read sensitive files on the server.
+    metadata:
+      title: Possible File Inclusion
+      cwe: "CWE-98"
+      risk: Critical
+      fix: >-
+        Never build include paths from user input. Map the input to a fixed
+        list of allowed files (with a switch, match or array lookup) and fall
+        back to a default.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: include $FILE;
+              - pattern: include_once $FILE;
+              - pattern: require $FILE;
+              - pattern: require_once $FILE;
+          - focus-metavariable: $FILE

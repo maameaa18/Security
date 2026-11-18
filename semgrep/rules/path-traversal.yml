@@ -1,0 +1,33 @@
+rules:
+  - id: securescope.path-traversal
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      User input is used as a file path, so an attacker could use "../" to
+      read, overwrite or delete files outside the intended folder.
+    metadata:
+      title: Possible Path Traversal
+      cwe: "CWE-22"
+      risk: High
+      fix: >-
+        Strip directory parts with basename() and keep the file inside a fixed
+        folder, or map the input to a list of allowed file names.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: file_get_contents($PATH, ...)
+              - pattern: file_put_contents($PATH, ...)
+              - pattern: fopen($PATH, ...)
+              - pattern: readfile($PATH, ...)
+              - pattern: file($PATH, ...)
+              - pattern: unlink($PATH, ...)
+          - focus-metavariable: $PATH
+    pattern-sanitizers:
+      - pattern: basename(...)
