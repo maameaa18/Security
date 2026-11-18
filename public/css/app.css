@@ -82,6 +82,9 @@ body {
 }
 
 .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 20px 32px;
     border-bottom: 1px solid var(--border);
 }
@@ -187,4 +190,28 @@ body {
 
 .card--high .card__value {
     color: var(--severity-high);
+}
+
+/* ---------- User area ---------- */
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user__name {
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }

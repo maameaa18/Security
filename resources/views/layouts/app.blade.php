@@ -14,7 +14,7 @@
             <div class="sidebar__brand">SecureScope</div>
 
             <nav class="sidebar__nav">
-                <a href="/dashboard" class="nav-link active">Dashboard</a>
+                <a href="/dashboard" class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">Dashboard</a>
                 <a href="#" class="nav-link">Upload</a>
                 <a href="#" class="nav-link">Scan History</a>
                 <a href="#" class="nav-link">Findings</a>
@@ -25,8 +25,14 @@
 
         <div class="main">
             <header class="topbar">
-                <h1 class="topbar__title">@yield('title', 'SecureScope')</h1>
-            </header>
+    <h1 class="topbar__title">@yield('title', 'SecureScope')</h1>
+
+    {{-- SAMPLE DATA: replace with the logged-in user once login is ready --}}
+    <div class="user">
+        <div class="user__avatar">A</div>
+        <span class="user__name">Araba</span>
+    </div>
+</header>
 
             <main class="content">
                 @yield('content')
