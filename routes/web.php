@@ -3,16 +3,17 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FindingController;
 use App\Http\Controllers\ScanController;
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 });
 
 // Everything in this group needs a logged-in user.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Uploads and scans
@@ -29,24 +30,21 @@ Route::middleware('auth')->group(function () {
     Route::patch('/findings/{finding}', [FindingController::class, 'update'])->name('findings.update');
 });
 
-/*
-|--------------------------------------------------------------------------
-| TEMPORARY development login
-|--------------------------------------------------------------------------
-| Victoria is building the real registration and login. Until that is
-| merged, this logs you in as a test user so the pages above can be used.
-| It only exists on a developer's own machine (APP_ENV=local).
-| DELETE THIS BLOCK when the real /login route is added.
-*/
-if (app()->environment('local', 'testing')) {
-    Route::get('/login', function () {
-        $user = User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => 'password']
-        );
+Route::middleware('guest')->group(function () {
+    Route::view('/register', 'auth.register')->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::view('/login', 'auth.login')->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
+});
 
-        Auth::login($user);
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::view('/profile', 'profile')->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/password', [ProfileController::class, 'password'])->middleware('throttle:5,1')->name('password.update');
 
-        return redirect()->route('dashboard');
-    })->name('login');
-}
+    Route::middleware('can:manage-users')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::patch('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    });
+});
