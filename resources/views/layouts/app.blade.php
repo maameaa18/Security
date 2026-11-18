@@ -21,6 +21,14 @@
                 <a href="{{ route('findings.index') }}" class="nav-link {{ request()->routeIs('findings.*') ? 'active' : '' }}">Findings</a>
                 <a href="#" class="nav-link">Security Events</a>
                 <a href="#" class="nav-link">Alerts</a>
+                <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">My profile</a>
+                @can('manage-users')
+                    <a href="{{ route('admin.users.index') }}" class="nav-link">Users</a>
+                @endcan
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="nav-link" style="background:transparent;border:0;font:inherit;cursor:pointer;width:100%;text-align:left">Sign out</button>
+                </form>
             </nav>
         </aside>
 

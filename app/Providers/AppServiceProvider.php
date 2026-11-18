@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Contracts\Analyzer;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use App\Services\SemgrepAnalyzer;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +25,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('manage-users', fn (User $user) => $user->is_active && $user->role === 'admin');
     }
 }
