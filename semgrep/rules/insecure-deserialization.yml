@@ -1,0 +1,26 @@
+rules:
+  - id: securescope.insecure-deserialization
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      User input is passed to unserialize(), so an attacker could craft an
+      object that runs code or changes data when PHP rebuilds it.
+    metadata:
+      title: Possible Insecure Deserialization
+      cwe: "CWE-502"
+      risk: High
+      fix: >-
+        Use json_encode() and json_decode() for user-supplied data. If
+        unserialize() is unavoidable, pass ['allowed_classes' => false].
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sinks:
+      - patterns:
+          - pattern: unserialize($DATA, ...)
+          - pattern-not: "unserialize($DATA, ['allowed_classes' => false])"
+          - focus-metavariable: $DATA

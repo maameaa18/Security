@@ -26,6 +26,10 @@ class ScanWorkflowTest extends TestCase
 
         // Use a throwaway storage folder so tests never touch real files.
         Storage::fake('local');
+
+        // These tests check the workflow, not detection, so they use the
+        // predictable placeholder instead of running Semgrep.
+        $this->app->bind(\App\Contracts\Analyzer::class, \App\Services\PlaceholderAnalyzer::class);
     }
 
     private function phpFile(string $name = 'login.php', string $content = self::VULNERABLE_PHP): UploadedFile
