@@ -1,0 +1,38 @@
+rules:
+  - id: securescope.sql-injection
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      User input reaches a SQL query without being parameterised, so an
+      attacker could change what the query does.
+    metadata:
+      title: Possible SQL Injection
+      cwe: "CWE-89"
+      risk: High
+      fix: >-
+        Use a prepared statement (mysqli_prepare or PDO::prepare) and pass the
+        input as a bound parameter instead of building the query string.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: mysqli_query($CONN, $QUERY, ...)
+              - pattern: mysqli_multi_query($CONN, $QUERY)
+              - pattern: mysqli_real_query($CONN, $QUERY)
+              - pattern: $DB->query($QUERY, ...)
+              - pattern: $DB->exec($QUERY)
+              - pattern: $DB->multi_query($QUERY)
+          - focus-metavariable: $QUERY
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: intval(...)
+          - pattern: (int) $X
+          - pattern: mysqli_real_escape_string(...)
+          - pattern: $DB->real_escape_string(...)
+          - pattern: $DB->quote(...)

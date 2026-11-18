@@ -8,6 +8,9 @@ class FindingHistory extends Model
 {
     protected $table = 'finding_history';
 
+    // The finding_history table has created_at but no updated_at column.
+    const UPDATED_AT = null;
+
     protected $fillable = [
         'finding_id',
         'user_id',
@@ -24,5 +27,4 @@ class FindingHistory extends Model
     {
         return $this->belongsTo(User::class);
     }
-    
 }

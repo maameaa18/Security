@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'semgrep' => [
+        // Command used to start Semgrep (a full path if it is not on PATH).
+        'binary' => env('SEMGREP_BINARY', 'semgrep'),
+        // Folder holding SecureScope's own rule files.
+        'rules' => env('SEMGREP_RULES', base_path('semgrep/rules')),
+        // Seconds before a scan of one file is stopped.
+        'timeout' => (int) env('SEMGREP_TIMEOUT', 30),
+        // Private folder where code is written while it is being scanned.
+        'work_dir' => env('SEMGREP_WORK_DIR', storage_path('app/private/analyzer')),
+    ],
+
 ];

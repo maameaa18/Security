@@ -8,6 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Finding extends Model
 {
+    // The findings table has created_at but no updated_at column.
+    const UPDATED_AT = null;
+
+    // The only values we allow, kept in one place so the whole app agrees.
+    const SEVERITIES = ['high', 'medium', 'low'];
+    const STATUSES = ['open', 'fixed', 'ignored'];
+
     protected $fillable = [
         'scan_file_id',
         'rule_id',
@@ -25,7 +32,7 @@ class Finding extends Model
     }
 
     public function history(): HasMany
-{
-    return $this->hasMany(FindingHistory::class);
-}
+    {
+        return $this->hasMany(FindingHistory::class);
+    }
 }

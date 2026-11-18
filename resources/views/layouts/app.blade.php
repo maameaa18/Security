@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SecureScope')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/scans.css') }}">
 </head>
 <body>
 
@@ -14,10 +15,10 @@
             <div class="sidebar__brand">SecureScope</div>
 
             <nav class="sidebar__nav">
-                <a href="/dashboard" class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">Dashboard</a>
-                <a href="#" class="nav-link">Upload</a>
-                <a href="#" class="nav-link">Scan History</a>
-                <a href="#" class="nav-link">Findings</a>
+                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
+                <a href="{{ route('scans.create') }}" class="nav-link {{ request()->routeIs('scans.create') ? 'active' : '' }}">Upload</a>
+                <a href="{{ route('scans.index') }}" class="nav-link {{ request()->routeIs('scans.index', 'scans.show') ? 'active' : '' }}">Scan History</a>
+                <a href="{{ route('findings.index') }}" class="nav-link {{ request()->routeIs('findings.*') ? 'active' : '' }}">Findings</a>
                 <a href="#" class="nav-link">Security Events</a>
                 <a href="#" class="nav-link">Alerts</a>
             </nav>
@@ -35,6 +36,10 @@
 </header>
 
             <main class="content">
+                @if (session('status'))
+                    <div class="notice">{{ session('status') }}</div>
+                @endif
+
                 @yield('content')
             </main>
         </div>
