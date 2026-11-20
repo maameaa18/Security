@@ -77,6 +77,10 @@ class SemgrepAnalyzer implements Analyzer
                 ->env([
                     'SEMGREP_SEND_METRICS' => 'off',
                     'SEMGREP_ENABLE_VERSION_CHECK' => '0',
+                    // Under a web server (e.g. php artisan serve) PHP may hand
+                    // child processes an empty PATH, and Semgrep then cannot
+                    // start its own helper programs. Pass PATH on explicitly.
+                    'PATH' => getenv('PATH') ?: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin',
                 ])
                 ->run([
                     $this->binary, 'scan',

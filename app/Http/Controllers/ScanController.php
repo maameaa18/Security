@@ -65,9 +65,19 @@ class ScanController extends Controller
 
         $scanService->run($scan);
 
+        // Only say the scan finished if it really did. A failed scan gets
+        // no success message; its results page shows the error instead.
+        if ($scan->status !== 'completed') {
+            return redirect()->route('scans.show', $scan);
+        }
+
+        $count = $scan->findings()->count();
+
         return redirect()
             ->route('scans.show', $scan)
-            ->with('status', 'Scan finished.');
+            ->with('status', $count === 0
+                ? 'Scan finished. No problems were found.'
+                : 'Scan finished. '.$count.' '.($count === 1 ? 'problem was' : 'problems were').' found.');
     }
 
     /**

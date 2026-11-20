@@ -298,4 +298,77 @@ class ScanWorkflowTest extends TestCase
         $this->assertSame('failed', $scan->status);
         $this->assertStringNotContainsString('/secret', $scan->error_message);
     }
+
+    /** Make the analyzer crash, to imitate Semgrep breaking. */
+    private function breakTheAnalyzer(): void
+    {
+        $this->app->bind(\App\Contracts\Analyzer::class, fn () => new class implements \App\Contracts\Analyzer
+        {
+            public function analyze(string $code, string $filename): array
+            {
+                throw new \RuntimeException('Semgrep is not installed');
+            }
+        });
+    }
+
+    public function test_a_failed_scan_is_never_reported_as_finished_or_clean(): void
+    {
+        $this->breakTheAnalyzer();
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/scans', ['files' => [$this->phpFile()]]);
+
+        $scan = Scan::first();
+        $response->assertRedirect(route('scans.show', $scan));
+        $response->assertSessionMissing('status');
+
+        $this->actingAs($user)->get(route('scans.show', $scan))
+            ->assertOk()
+            ->assertSee('The scan could not be completed')
+            ->assertSee('do not treat this code as safe')
+            ->assertSee('This file was not fully scanned')
+            ->assertDontSee('No problems found')
+            ->assertDontSee('Scan finished');
+    }
+
+    public function test_a_completed_scan_reports_how_many_problems_were_found(): void
+    {
+        $user = User::factory()->create();
+
+        // The placeholder finds 2 problems in VULNERABLE_PHP (lines 3 and 4).
+        $this->actingAs($user)->post('/scans', ['files' => [$this->phpFile()]])
+            ->assertSessionHas('status', 'Scan finished. 2 problems were found.');
+
+        $this->actingAs($user)->post('/scans', ['files' => [$this->phpFile('safe.php', "<?php\necho 'hello';\n")]])
+            ->assertSessionHas('status', 'Scan finished. No problems were found.');
+
+        $this->actingAs($user)->get(route('scans.show', Scan::latest('id')->first()))
+            ->assertSee('No problems found in this file');
+    }
+
+    public function test_history_and_dashboard_do_not_show_zero_findings_for_a_failed_scan(): void
+    {
+        $user = User::factory()->create();
+        $user->scans()->create(['status' => 'failed', 'error_message' => 'The scan could not be completed.']);
+
+        foreach (['/scans', '/dashboard'] as $page) {
+            $html = $this->actingAs($user)->get($page)->assertOk()->assertSee('Failed')->getContent();
+            $this->assertMatchesRegularExpression('#Failed</span></td>|<td>-</td>#', $html);
+            $this->assertStringContainsString('<td>-</td>', $html);
+        }
+    }
+
+    public function test_semgrep_is_given_a_path_so_it_can_run_under_a_web_server(): void
+    {
+        \Illuminate\Support\Facades\Process::fake([
+            '*' => \Illuminate\Support\Facades\Process::result('{"results":[],"errors":[]}'),
+        ]);
+
+        (new \App\Services\SemgrepAnalyzer(workDir: sys_get_temp_dir().'/securescope-path-test'))
+            ->analyze("<?php\necho 1;\n", 'a.php');
+
+        \Illuminate\Support\Facades\Process::assertRan(
+            fn ($process) => ! empty($process->environment['PATH'])
+        );
+    }
 }
