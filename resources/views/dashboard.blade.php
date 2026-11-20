@@ -55,7 +55,7 @@
                             <td><a href="{{ route('scans.show', $scan) }}">Scan #{{ $scan->id }}</a></td>
                             <td>{{ $scan->created_at?->format('d M Y, H:i') }}</td>
                             <td>{{ $scan->scan_files_count }}</td>
-                            <td>{{ $scan->findings_count }}</td>
+                            <td>{{ $scan->status === 'completed' ? $scan->findings_count : '-' }}</td>
                             <td><span class="badge badge--{{ $scan->status }}">{{ ucfirst($scan->status) }}</span></td>
                         </tr>
                     @endforeach

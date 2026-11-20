@@ -17,7 +17,12 @@
         </p>
 
         @if ($scan->status === 'failed')
-            <div class="notice notice--error">{{ $scan->error_message }}</div>
+            <div class="notice notice--error">
+                {{ $scan->error_message ?: 'The scan could not be completed.' }}
+                Any results below may be incomplete, so do not treat this code as safe.
+            </div>
+        @elseif ($scan->status !== 'completed')
+            <div class="notice notice--error">This scan has not finished yet.</div>
         @endif
     </div>
 
@@ -29,7 +34,12 @@
             </div>
 
             @if ($file->findings->isEmpty())
-                <p class="muted">No problems found in this file.</p>
+                {{-- "No problems" is only true when the scan actually completed. --}}
+                @if ($scan->status === 'completed')
+                    <p class="muted">No problems found in this file.</p>
+                @else
+                    <p class="muted">This file was not fully scanned, so there are no results for it.</p>
+                @endif
             @else
                 @foreach ($file->findings->sortBy('line_number') as $finding)
                     <div class="finding">
