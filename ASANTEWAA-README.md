@@ -1,5 +1,8 @@
 # SecureScope: Asantewaa's part (uploads, scans, findings, history, dashboard)
 
+> Historical handoff notes. The application now has real authentication, queued
+> Semgrep scans, alerts and account activity. Follow README.md for current setup.
+
 Everything in this folder sits in the same place it belongs in the project.
 For example `app/Services/ScanService.php` here goes to `app/Services/ScanService.php` in the repo.
 

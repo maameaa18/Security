@@ -123,16 +123,14 @@ class SemgrepAnalyzerTest extends TestCase
         );
     }
 
-    public function test_a_file_with_syntax_errors_is_still_scanned(): void
+    public function test_a_file_with_syntax_errors_is_not_reported_as_a_complete_scan(): void
     {
         $this->requireSemgrep();
 
         $code = "<?php\n\$id = \$_GET['id'];\nmysqli_query(\$conn, 'SELECT ' . \$id);\nfunction broken( {\n";
 
-        $findings = $this->analyzer()->analyze($code, 'broken.php');
-
-        $this->assertSame('securescope.sql-injection', $findings[0]['rule_id']);
-        $this->assertSame(3, $findings[0]['line_number']);
+        $this->expectException(RuntimeException::class);
+        $this->analyzer()->analyze($code, 'broken.php');
     }
 
     public function test_empty_code_returns_no_findings_without_running_semgrep(): void

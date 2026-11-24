@@ -49,8 +49,9 @@ class FindingController extends Controller
             'status' => ['required', Rule::in(Finding::STATUSES)],
         ]);
 
-        if ($data['status'] !== $finding->status) {
-            DB::transaction(function () use ($finding, $data, $request) {
+        DB::transaction(function () use ($finding, $data, $request) {
+            $finding = Finding::whereKey($finding->id)->lockForUpdate()->firstOrFail();
+            if ($data['status'] !== $finding->status) {
                 $finding->history()->create([
                     'user_id' => $request->user()->id,
                     'old_status' => $finding->status,
@@ -58,8 +59,8 @@ class FindingController extends Controller
                 ]);
 
                 $finding->update(['status' => $data['status']]);
-            });
-        }
+            }
+        });
 
         return back()->with('status', 'Finding updated.');
     }

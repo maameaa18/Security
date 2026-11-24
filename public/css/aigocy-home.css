@@ -1,0 +1,23 @@
+/* Original Aigocy stylesheet owns the layout. Only SecureScope integration lives here. */
+html { scroll-behavior: smooth; }
+.effectFade { opacity: 1; }
+.logo-site { display: inline-flex; gap: 10px; align-items: center; color: #09090b; font-size: 25px; font-weight: 700; letter-spacing: -.8px; }
+.scope-brand-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 35px; height: 35px; border-radius: 10px; background: #fd3a25; color: white; font-weight: 800; font-size: 23px; letter-spacing: -1px; }
+.scope-review-label { display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-weight:600; }
+.scope-review-label .text-secondary { font-size: 14px; font-weight:400; }
+.scope-footer-wordmark { display:block; text-align:center; font-size:clamp(65px,16vw,260px); font-weight:700; line-height:.95; letter-spacing:-.065em; color:#d4d4d8; }
+.scope-footer-brand { font-size:28px; font-weight:700; color:#09090b; }
+.logo-site .scope-custom-logo,.footer-logo .scope-custom-logo { width:auto; max-width:190px; height:auto; max-height:44px; object-fit:contain; }
+.logo-site .scope-navbar-logo { width:35px; height:35px; object-fit:contain; flex:0 0 35px; }
+.section-process { overflow:hidden; }
+.section-about-us .heading-section { margin-bottom:32px; }
+.scope-mobile-nav { position:absolute; top:100%; left:16px; right:16px; padding:16px; border:1px solid #e4e4e7; border-radius:18px; background:#fff; box-shadow:0 16px 40px #09090b15; }
+.scope-mobile-nav[hidden] { display:none; }
+.scope-mobile-nav a { display:block; padding:12px; color:#09090b; font-weight:600; }
+.scope-menu-toggle { border:0; cursor:pointer; }
+.section-about-us .box-quotes .image img { object-fit:cover; width:100%; height:100%; }
+.section-hero h1.title { margin:0; }
+.section-process .group-btn-slider button { cursor:pointer; }
+#features .benefits-progress-inner { pointer-events:none; }
+@media (max-width:767px) { .logo-site { font-size:22px; } .scope-brand-mark { width:30px; height:30px; font-size:20px; } .section-hero .title-icon { display:none; } .scope-footer-wordmark { letter-spacing:-.07em; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } }

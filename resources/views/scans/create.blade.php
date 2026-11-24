@@ -1,30 +1,6 @@
 @extends('layouts.app')
-
-@section('title', 'Upload')
-
+@section('title', 'New scan')
 @section('content')
-    <div class="card">
-        <h2 class="card__title">Scan PHP files</h2>
-        <p class="muted">Choose up to 10 files ending in .php, each 1 MB or smaller. Files are read as text and never run.</p>
-
-        @if ($errors->any())
-            <div class="notice notice--error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- enctype="multipart/form-data" is what lets a form send files. --}}
-        <form class="form" method="POST" action="{{ route('scans.store') }}" enctype="multipart/form-data">
-            @csrf
-
-            <label class="form__label" for="files">PHP files</label>
-            <input class="form__file" type="file" id="files" name="files[]" accept=".php" multiple required>
-
-            <button class="btn" type="submit">Upload and scan</button>
-        </form>
-    </div>
+<div class="page-heading"><div><p class="eyebrow">SCANNER</p><h2 class="dashboard-heading">Upload source code</h2><p class="dashboard-subtitle">Run a private static analysis pass against your PHP files.</p></div><a class="btn btn--ghost" href="{{ route('scans.index') }}">View history →</a></div>
+<div class="split-panel"><section class="admin-panel upload-panel"><div class="upload-icon">↑</div><h3>Choose PHP files</h3><p class="muted">Upload up to 10 files, each 1 MB or smaller. Your code is read as text and never executed.</p><form class="form upload-form" method="POST" action="{{ route('scans.store') }}" enctype="multipart/form-data">@csrf<label class="form__label" for="files">PHP files</label><input class="form__file" type="file" id="files" name="files[]" accept=".php" multiple required><button class="btn" type="submit">Upload and scan <span>↗</span></button></form></section><aside class="admin-panel upload-aside"><p class="eyebrow">HOW IT WORKS</p><h3>Three clear steps.</h3><ol class="steps"><li><b>01</b><span>Upload your source files.</span></li><li><b>02</b><span>Semgrep checks the configured rules.</span></li><li><b>03</b><span>Review findings and track fixes.</span></li></ol></aside></div>
 @endsection
