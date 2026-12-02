@@ -175,13 +175,15 @@ class ScanWorkflowTest extends TestCase
     public function test_users_cannot_see_or_delete_each_others_scans(): void
     {
         $owner = User::factory()->create();
-        $stranger = User::factory()->create();
         $finding = $this->scanWithFinding($owner);
         $scan = $finding->scanFile->scan;
 
-        $this->actingAs($stranger)->get(route('scans.show', $scan))->assertNotFound();
-        $this->actingAs($stranger)->delete(route('scans.destroy', $scan))->assertNotFound();
-        $this->actingAs($stranger)->patch(route('findings.update', $finding), ['status' => 'fixed'])->assertNotFound();
+        foreach ([User::factory()->create(), User::factory()->administrator()->create()] as $stranger) {
+            $this->actingAs($stranger)->get(route('scans.show', $scan))->assertNotFound();
+            $this->post(route('scans.retry', $scan))->assertNotFound();
+            $this->delete(route('scans.destroy', $scan))->assertNotFound();
+            $this->patch(route('findings.update', $finding), ['status' => 'fixed'])->assertNotFound();
+        }
 
         $this->assertDatabaseHas('scans', ['id' => $scan->id]);
         $this->assertSame('open', $finding->fresh()->status);

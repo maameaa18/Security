@@ -42,8 +42,10 @@
                         ['findings.index', 'Findings', 'shield-exclamation', ['findings.*']],
                     ],
                     'Website' => [
-                        ['homepage.edit', 'Homepage content', 'window', ['homepage.*']],
-                        ['branding.edit', 'System branding', 'palette', ['branding.*']],
+                        ...(auth()->user()->can('manage-website') ? [
+                            ['homepage.edit', 'Homepage content', 'window', ['homepage.*']],
+                            ['branding.edit', 'System branding', 'palette', ['branding.*']],
+                        ] : []),
                         ['home', 'View homepage', 'box-arrow-up-right', []],
                     ],
                     'Security' => [
