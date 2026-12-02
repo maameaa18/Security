@@ -76,6 +76,20 @@ Visit http://127.0.0.1:8000 and create an account. There is no automatic test-us
 login or default account password. Keep the worker running: pending scans wait
 for it. Restart workers after code/config changes with php artisan queue:restart.
 
+## Administrator access
+
+Run `php artisan migrate` to add the role column. Existing accounts and new
+registrations start as regular users. To grant website editing access to an
+existing account, run the following from the project directory:
+
+```powershell
+php artisan users:make-admin "admin@example.com"
+```
+
+Use the email address registered in SecureScope. Administrators can edit homepage
+content, system branding, and the login image. Scan history and findings remain
+private to their owners for both account roles.
+
 Scans accept up to ten .php files, each at most 1 MB. PHP's post_max_size should
 be at least 12M, upload_max_filesize at least 1M, and max_file_uploads at least 10
 to accept the maximum batch. The app validates content and never executes uploads.

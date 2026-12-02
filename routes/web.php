@@ -33,9 +33,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/security-events', [SecurityController::class, 'events'])->name('events.index');
     Route::get('/alerts', [SecurityController::class, 'alerts'])->name('alerts.index');
     Route::patch('/alerts/{alert}', [SecurityController::class, 'update'])->name('alerts.update');
-    Route::get('/homepage-content', [HomepageContentController::class, 'edit'])->name('homepage.edit');
-    Route::put('/homepage-content', [HomepageContentController::class, 'update'])->name('homepage.update');
-    Route::get('/branding', [BrandingController::class, 'edit'])->name('branding.edit');
-    Route::put('/branding', [BrandingController::class, 'update'])->name('branding.update');
-    Route::put('/branding/login-image', [BrandingController::class, 'updateLoginImage'])->name('branding.login-image.update');
+    Route::middleware('can:manage-website')->group(function () {
+        Route::get('/homepage-content', [HomepageContentController::class, 'edit'])->name('homepage.edit');
+        Route::put('/homepage-content', [HomepageContentController::class, 'update'])->name('homepage.update');
+        Route::get('/branding', [BrandingController::class, 'edit'])->name('branding.edit');
+        Route::put('/branding', [BrandingController::class, 'update'])->name('branding.update');
+        Route::put('/branding/login-image', [BrandingController::class, 'updateLoginImage'])->name('branding.login-image.update');
+    });
 });

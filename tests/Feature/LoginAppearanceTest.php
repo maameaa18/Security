@@ -26,7 +26,7 @@ class LoginAppearanceTest extends TestCase
     {
         Storage::fake('public');
         $content = HomepageContent::create(['id' => 1, 'logo_path' => 'branding/existing.png']);
-        $user = User::factory()->create();
+        $user = User::factory()->administrator()->create();
         $this->actingAs($user)->put('/branding/login-image', [
             'login_image' => UploadedFile::fake()->image('login.jpg', 1600, 1200),
         ])->assertRedirect(route('branding.edit').'#login-appearance')->assertSessionHasNoErrors();
@@ -49,7 +49,7 @@ class LoginAppearanceTest extends TestCase
     {
         Storage::fake('public');
         $content = HomepageContent::create(['id' => 1, 'login_image_path' => 'login-images/current.jpg']);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->administrator()->create());
         foreach ([
             UploadedFile::fake()->create('bad.svg', 1, 'image/svg+xml'),
             UploadedFile::fake()->image('large.jpg')->size(5121),

@@ -32,7 +32,7 @@ class BrandingTest extends TestCase
     public function test_upload_replace_and_remove_logo_across_surfaces(): void
     {
         Storage::fake('public');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->administrator()->create());
         $this->get('/branding')->assertOk()->assertSee('Save logo');
         $this->from('/branding')->put('/branding', ['logo' => UploadedFile::fake()->image('brand.png', 300, 100)])
             ->assertRedirect('/branding')->assertSessionHas('status');
@@ -53,7 +53,7 @@ class BrandingTest extends TestCase
             ->assertSee('class="scope-navbar-logo"', false)
             ->assertSee('http://127.0.0.1:8000/storage/'.$first, false)
             ->assertSee('alt=""><span>SecureScope</span>', false);
-        $this->actingAs(User::first());
+        $this->actingAs(User::query()->where('role', User::ROLE_ADMIN)->firstOrFail());
         $this->put('/branding', ['logo' => UploadedFile::fake()->image('replacement.png')])->assertSessionHasNoErrors();
         $second = HomepageContent::first()->logo_path;
         $this->assertNotSame($first, $second);
@@ -70,7 +70,7 @@ class BrandingTest extends TestCase
     public function test_invalid_logos_do_not_replace_published_logo(): void
     {
         Storage::fake('public');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->administrator()->create());
         $this->put('/branding', ['logo' => UploadedFile::fake()->image('brand.png')]);
         $path = HomepageContent::first()->logo_path;
         foreach ([

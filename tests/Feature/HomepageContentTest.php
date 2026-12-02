@@ -29,7 +29,7 @@ class HomepageContentTest extends TestCase
     {
         Storage::fake('public');
         $data = $this->payload();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->administrator()->create());
         $this->put('/homepage-content', $data + [
             'hero_background' => UploadedFile::fake()->image('hero.jpg', 1920, 1080),
         ])->assertSessionHasNoErrors();
@@ -57,7 +57,7 @@ class HomepageContentTest extends TestCase
         $data = $this->payload();
         $original = HomepageContent::first()->hero_title;
         $data['hero_title'] = 'Should not publish';
-        $this->actingAs(User::factory()->create())->put('/homepage-content', $data + [
+        $this->actingAs(User::factory()->administrator()->create())->put('/homepage-content', $data + [
             'hero_background' => UploadedFile::fake()->create('bad.php', 1, 'text/x-php'),
         ])->assertSessionHasErrors('hero_background');
         $this->assertSame($original, HomepageContent::first()->hero_title);
@@ -78,7 +78,7 @@ class HomepageContentTest extends TestCase
     {
         $this->get('/homepage-content')->assertRedirect('/login');
         $this->put('/homepage-content', [])->assertRedirect('/login');
-        $this->actingAs(User::factory()->create())->get('/homepage-content')
+        $this->actingAs(User::factory()->administrator()->create())->get('/homepage-content')
             ->assertOk()->assertSee('Save changes')->assertSee('section-workflow')
             ->assertSee('section-faqs')->assertSee('homepage-editor-vendor.css')
             ->assertSee('Log out')->assertSee('aria-current="page"', false);
@@ -90,7 +90,7 @@ class HomepageContentTest extends TestCase
         $data['hero_title'] = 'A clearer release';
         $data['faq_one_answer'] = '<script>alert("unsafe")</script>';
         $data['step_three_title'] = 'Verify the fix';
-        $this->actingAs(User::factory()->create())->from('/homepage-content')
+        $this->actingAs(User::factory()->administrator()->create())->from('/homepage-content')
             ->put('/homepage-content', $data)->assertRedirect('/homepage-content')
             ->assertSessionHas('status');
         $this->get('/')->assertOk()->assertSee('A clearer release')->assertSee('Verify the fix')
@@ -105,7 +105,7 @@ class HomepageContentTest extends TestCase
         $data['hero_title'] = '';
         $data['hero_image'] = 'javascript:alert(1)';
         $data['faq_one_question'] = str_repeat('x', 161);
-        $this->actingAs(User::factory()->create())->from('/homepage-content')
+        $this->actingAs(User::factory()->administrator()->create())->from('/homepage-content')
             ->put('/homepage-content', $data)->assertSessionHasErrors(['hero_title', 'hero_image', 'faq_one_question']);
         $this->assertSame($original, HomepageContent::first()->hero_title);
         $this->get('/homepage-content')->assertOk()->assertSee('is-invalid')->assertSee('aria-invalid="true"', false);
