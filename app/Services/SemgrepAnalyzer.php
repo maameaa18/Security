@@ -70,10 +70,12 @@ class SemgrepAnalyzer implements Analyzer
         $target = $dir.'/scan.php';
 
         File::ensureDirectoryExists($dir, 0700);
-        File::put($target, $code);
-
         try {
+            if (File::put($target, $code) === false) {
+                throw new RuntimeException('Unable to prepare source for analysis.');
+            }
             $result = Process::timeout($this->timeout)
+                ->path($dir)
                 ->env([
                     'SEMGREP_SEND_METRICS' => 'off',
                     'SEMGREP_ENABLE_VERSION_CHECK' => '0',
@@ -86,7 +88,7 @@ class SemgrepAnalyzer implements Analyzer
                     '--metrics=off',
                     '--disable-version-check',
                     '--no-git-ignore',
-                    $target,
+                    'scan.php',
                 ]);
 
             $report = $this->readReport($result->output(), $result->exitCode());
@@ -102,9 +104,8 @@ class SemgrepAnalyzer implements Analyzer
     /**
      * Check that Semgrep produced a usable report.
      *
-     * A file with syntax errors is still scanned as far as possible, and
-     * Semgrep reports that as a warning, so warnings are allowed. Anything
-     * at error level (missing rules, a crash) fails the scan.
+     * Parse errors and timeouts can leave gaps in coverage. Reject partial
+     * reports as well as process failures instead of reporting a clean scan.
      */
     private function readReport(string $output, ?int $exitCode): array
     {
@@ -114,10 +115,12 @@ class SemgrepAnalyzer implements Analyzer
             throw new RuntimeException("Semgrep did not return a valid report (exit code {$exitCode}).");
         }
 
-        foreach ($report['errors'] ?? [] as $error) {
-            if (($error['level'] ?? null) === 'error') {
-                throw new RuntimeException('Semgrep failed: '.($error['message'] ?? 'unknown error'));
-            }
+        if ($exitCode !== 0) {
+            throw new RuntimeException("Semgrep exited unsuccessfully ({$exitCode}).");
+        }
+        // Parse errors and timeouts mean coverage is incomplete, even at warning level.
+        if (! empty($report['errors'])) {
+            throw new RuntimeException('Semgrep could not completely analyze this file.');
         }
 
         return $report;

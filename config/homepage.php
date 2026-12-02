@@ -1,0 +1,61 @@
+<?php
+
+return [
+    'groups' => [
+        'hero' => ['label' => 'Hero', 'icon' => 'window', 'description' => 'The opening message and buttons at the top of your homepage.', 'fields' => [
+            'eyebrow' => ['Eyebrow', 100],
+            'hero_title' => ['Main heading', 100],
+            'hero_accent' => ['Second heading line', 100],
+            'hero_body' => ['Introduction', 500, 'textarea'],
+            'primary_cta' => ['Primary button label', 60],
+            'secondary_cta' => ['Secondary button label', 60],
+        ]],
+        'about' => ['label' => 'About', 'icon' => 'info-circle', 'description' => 'Explain what SecureScope does and who it helps.', 'fields' => [
+            'about_eyebrow' => ['Section label', 100],
+            'about_title' => ['Heading', 160],
+            'about_body' => ['Description', 500, 'textarea'],
+            'hero_image' => ['About image URL (optional)', 500, 'url'],
+            'about_status' => ['Globe card label', 100, 'text', 'Source analysis for PHP teams'],
+            'about_card_title' => ['Globe card heading', 100, 'text', 'Your code. A clearer picture.'],
+            'about_note' => ['Supporting message', 300, 'textarea', 'A scan is a starting point. Review every finding in context before deciding on a fix.'],
+        ]],
+        'features' => ['label' => 'Features', 'icon' => 'grid', 'description' => 'Describe the four core capabilities shown on the homepage.', 'fields' => [
+            'features_label' => ['Section label', 100, 'text', 'Capabilities'],
+            'features_heading' => ['Heading', 160, 'text', 'Clarity at every step.'],
+            'feature_one_title' => ['First feature title', 100],
+            'feature_one_body' => ['First feature description', 300, 'textarea'],
+            'feature_two_title' => ['Second feature title', 100],
+            'feature_two_body' => ['Second feature description', 300, 'textarea'],
+            'feature_three_title' => ['Third feature title', 100],
+            'feature_three_body' => ['Third feature description', 300, 'textarea'],
+            'feature_four_title' => ['Fourth feature title', 100, 'text', 'Progress you can follow'],
+            'feature_four_body' => ['Fourth feature description', 300, 'textarea', 'Keep a record of your reviews and follow findings from investigation to resolution.'],
+        ]],
+        'workflow' => ['label' => 'Workflow', 'icon' => 'signpost-split', 'description' => 'Guide visitors from their first upload to reviewing a fix.', 'fields' => [
+            'workflow_label' => ['Section label', 100, 'text', 'How it works'],
+            'workflow_heading' => ['Heading', 160, 'text', 'From source code to next steps.'],
+            'step_one_title' => ['Step 1 title', 100, 'text', 'Upload your source'],
+            'step_one_body' => ['Step 1 description', 300, 'textarea', 'Add a PHP file or project archive. SecureScope queues your source for static analysis.'],
+            'step_two_title' => ['Step 2 title', 100, 'text', 'Understand the findings'],
+            'step_two_body' => ['Step 2 description', 300, 'textarea', 'Review severity, affected files, and code locations in one workspace.'],
+            'step_three_title' => ['Step 3 title', 100, 'text', 'Track the resolution'],
+            'step_three_body' => ['Step 3 description', 300, 'textarea', 'Record your review, update finding statuses, and scan again after making changes.'],
+        ]],
+        'faqs' => ['label' => 'FAQs', 'icon' => 'question-circle', 'description' => 'Answer the questions visitors ask before starting a scan.', 'fields' => [
+            'faq_label' => ['Section label', 100, 'text', 'FAQs'],
+            'faq_heading' => ['Heading', 160, 'text', 'A few things to know.'],
+            'faq_one_question' => ['Question 1', 160, 'text', 'What can I upload?'],
+            'faq_one_answer' => ['Answer 1', 500, 'textarea', 'Upload PHP source files or a ZIP archive containing your PHP project. Check the upload page for size and file requirements.'],
+            'faq_two_question' => ['Question 2', 160, 'text', 'Does SecureScope run my application?'],
+            'faq_two_answer' => ['Answer 2', 500, 'textarea', 'SecureScope performs static analysis of the source code. It does not need to execute your application to identify potential issues.'],
+            'faq_three_question' => ['Question 3', 160, 'text', 'Does a clean scan guarantee secure code?'],
+            'faq_three_answer' => ['Answer 3', 500, 'textarea', 'No. Automated analysis has limits. Use findings alongside code review, testing, and an understanding of how your application is deployed.'],
+            'faq_four_question' => ['Question 4', 160, 'text', 'Can I track fixes?'],
+            'faq_four_answer' => ['Answer 4', 500, 'textarea', 'Yes. Your workspace keeps scan history and lets you update finding statuses as you investigate and resolve issues.'],
+        ]],
+        'footer' => ['label' => 'Footer', 'icon' => 'layout-text-window-reverse', 'description' => 'The closing invitation at the bottom of your homepage.', 'fields' => [
+            'footer_heading' => ['Heading', 160, 'text', 'Make your next release a more informed one.'],
+            'footer_body' => ['Description', 300, 'textarea', 'Review code. Understand risk. Track the fix.'],
+        ]],
+    ],
+];
