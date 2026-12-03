@@ -52,6 +52,25 @@ requirements-scanner.txt using .venv/bin/python. Set SEMGREP_BINARY to the absol
 path of .venv/bin/semgrep. SQLite works on all three platforms. MySQL is also
 supported: set DB_CONNECTION=mysql and the usual DB_HOST, DB_PORT, DB_DATABASE,
 DB_USERNAME and DB_PASSWORD values before migrating.
+**Intel Mac compatibility note:** On some Intel macOS systems, the Semgrep version pinned in `requirements-scanner.txt` may not provide a compatible scanner binary. An alternative is to install Semgrep 1.182.0 using pipx:
+
+```bash
+pipx install semgrep==1.182.0
+```
+
+Find its executable path with:
+
+```bash
+which semgrep
+```
+
+Set `SEMGREP_BINARY` in `.env` to the absolute path returned by that command. For example:
+
+```dotenv
+SEMGREP_BINARY=/Users/your-username/.local/bin/semgrep
+```
+
+Then run `php artisan config:clear`. This is an alternative for affected Intel Macs; it does not change the project's pinned Semgrep version.
 
 Never replace an existing database or regenerate an existing application's key
 as part of an upgrade. Use php artisan migrate to apply new migrations.
