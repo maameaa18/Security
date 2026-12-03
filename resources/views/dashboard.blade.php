@@ -1,66 +1,8 @@
 @extends('layouts.app')
-
 @section('title', 'Dashboard')
-
 @section('content')
-    <div class="stat-grid">
-        <div class="stat">
-            <div class="stat__label">Total scans</div>
-            <div class="stat__value">{{ $totalScans }}</div>
-        </div>
-        <div class="stat">
-            <div class="stat__label">Total findings</div>
-            <div class="stat__value">{{ $totalFindings }}</div>
-        </div>
-        <div class="stat">
-            <div class="stat__label">Open findings</div>
-            <div class="stat__value">{{ $openFindings }}</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2 class="card__title">Open findings by severity</h2>
-        <div class="stat-grid">
-            @foreach (['high', 'medium', 'low'] as $severity)
-                <a class="stat stat--link" href="{{ route('findings.index', ['severity' => $severity, 'status' => 'open']) }}">
-                    <div class="stat__label"><span class="badge badge--{{ $severity }}">{{ ucfirst($severity) }}</span></div>
-                    <div class="stat__value">{{ $openBySeverity[$severity] ?? 0 }}</div>
-                </a>
-            @endforeach
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card__head">
-            <h2 class="card__title">Recent scans</h2>
-            <a class="btn" href="{{ route('scans.create') }}">New scan</a>
-        </div>
-
-        @if ($recentScans->isEmpty())
-            <p class="muted">No scans yet. Upload a PHP file to run your first scan.</p>
-        @else
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Scan</th>
-                        <th>Date</th>
-                        <th>Files</th>
-                        <th>Findings</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($recentScans as $scan)
-                        <tr>
-                            <td><a href="{{ route('scans.show', $scan) }}">Scan #{{ $scan->id }}</a></td>
-                            <td>{{ $scan->created_at?->format('d M Y, H:i') }}</td>
-                            <td>{{ $scan->scan_files_count }}</td>
-                            <td>{{ $scan->findings_count }}</td>
-                            <td><span class="badge badge--{{ $scan->status }}">{{ ucfirst($scan->status) }}</span></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
-    </div>
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h2 class="dashboard-heading">Security overview</h2><p class="dashboard-subtitle">Monitor your codebase, scan health and the work waiting for review.</p></div><a class="btn" href="{{ route('scans.create') }}">＋ New scan</a></div>
+<section class="admin-metrics" aria-label="Security metrics"><article class="metric-card"><div class="metric-top"><span>Total scans</span><b class="metric-icon blue">◷</b></div><strong>{{ $totalScans }}</strong><small>All scans in this workspace</small></article><article class="metric-card"><div class="metric-top"><span>Total findings</span><b class="metric-icon teal">⌁</b></div><strong>{{ $totalFindings }}</strong><small>Issues discovered by analysis</small></article><article class="metric-card"><div class="metric-top"><span>Open findings</span><b class="metric-icon orange">!</b></div><strong>{{ $openFindings }}</strong><small>Items still needing attention</small></article><article class="metric-card"><div class="metric-top"><span>High severity</span><b class="metric-icon red">↑</b></div><strong>{{ $openBySeverity['high'] ?? 0 }}</strong><small>Prioritise these first</small></article></section>
+<section class="dashboard-columns"><article class="admin-panel"><div class="panel-heading"><div><p class="eyebrow">SEVERITY MIX</p><h3>Open findings by severity</h3></div><a href="{{ route('findings.index') }}">View all →</a></div><div class="severity-list">@foreach (['high','medium','low'] as $severity)<a class="severity-row" href="{{ route('findings.index', ['severity'=>$severity,'status'=>'open']) }}"><span class="severity-label"><i class="severity-dot {{ $severity }}"></i>{{ ucfirst($severity) }}</span><span class="severity-bar"><i class="{{ $severity }}" style="width: {{ min(100, (($openBySeverity[$severity] ?? 0) * 18) + 8) }}%"></i></span><strong>{{ $openBySeverity[$severity] ?? 0 }}</strong></a>@endforeach</div></article><article class="admin-panel admin-panel--accent"><p class="eyebrow">NEXT ACTION</p><h3>Keep the review loop moving.</h3><p>Upload a new PHP file or revisit a finding to keep your security baseline current.</p><a class="btn btn--dark" href="{{ route('scans.create') }}">Start a scan <span>↗</span></a></article></section>
+<article class="admin-panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h3>Recent scans</h3></div><a href="{{ route('scans.index') }}">Scan history →</a></div>@if ($recentScans->isEmpty())<p class="muted">No scans yet. Upload a PHP file to run your first scan.</p>@else<div class="table-wrap"><table class="table"><thead><tr><th>Scan</th><th>Date</th><th>Files</th><th>Findings</th><th>Status</th></tr></thead><tbody>@foreach ($recentScans as $scan)<tr><td><a href="{{ route('scans.show', $scan) }}">Scan #{{ $scan->id }}</a></td><td>{{ $scan->created_at?->format('d M Y, H:i') }}</td><td>{{ $scan->scan_files_count }}</td><td>{{ $scan->status === 'completed' ? $scan->findings_count : '–' }}</td><td><span class="badge badge--{{ $scan->status }}">{{ ucfirst($scan->status) }}</span></td></tr>@endforeach</tbody></table></div>@endif</article>
 @endsection

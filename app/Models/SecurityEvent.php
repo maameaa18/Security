@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SecurityEvent extends Model
 {
-     public $timestamps = false;
+    public $timestamps = false;
+
+    protected $casts = ['created_at' => 'datetime'];
 
     protected $fillable = [
         'user_id',
@@ -19,5 +21,4 @@ class SecurityEvent extends Model
     {
         return $this->belongsTo(User::class);
     }
-    
 }

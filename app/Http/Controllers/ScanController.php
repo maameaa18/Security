@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreScanRequest;
+use App\Jobs\RunScan;
 use App\Models\Scan;
 use App\Services\ScanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
 class ScanController extends Controller
 {
@@ -37,37 +40,51 @@ class ScanController extends Controller
      * Receive uploaded files, store them safely, then run the scan.
      * StoreScanRequest has already rejected anything that failed the checks.
      */
-    public function store(StoreScanRequest $request, ScanService $scanService)
+    public function store(StoreScanRequest $request)
     {
         // A transaction means: save everything, or save nothing.
-        $scan = DB::transaction(function () use ($request) {
-            $scan = $request->user()->scans()->create(['status' => 'pending']);
+        $stored = [];
+        try {
+            $scan = DB::transaction(function () use ($request, &$stored) {
+                $scan = $request->user()->scans()->create(['status' => 'pending']);
 
-            foreach ($request->file('files') as $file) {
-                // Store under a random name ending in .txt, inside
-                // storage/app/private. That folder is not reachable from
-                // the web, and a .txt file is never run as PHP.
-                $path = $file->storeAs(
-                    'scans/'.$scan->id,
-                    Str::uuid().'.txt',
-                    'local'
-                );
+                foreach ($request->file('files') as $file) {
+                    // Store under a random name ending in .txt, inside
+                    // storage/app/private. That folder is not reachable from
+                    // the web, and a .txt file is never run as PHP.
+                    $path = $file->storeAs(
+                        'scans/'.$scan->id,
+                        Str::uuid().'.txt',
+                        'local'
+                    );
+                    if ($path === false) {
+                        throw new RuntimeException('Unable to store uploaded file.');
+                    }
+                    $stored[] = $path;
 
-                $scan->scanFiles()->create([
-                    'original_filename' => $this->safeName($file->getClientOriginalName()),
-                    'storage_path' => $path,
-                    'file_size' => $file->getSize(),
-                ]);
-            }
+                    $scan->scanFiles()->create([
+                        'original_filename' => $this->safeName($file->getClientOriginalName()),
+                        'storage_path' => $path,
+                        'file_size' => $file->getSize(),
+                    ]);
+                }
 
-            return $scan;
-        });
+                $request->user()->securityEvents()->create(['event_type' => 'Scan #'.$scan->id.' uploaded', 'ip_address' => $request->ip()]);
 
-        $scanService->run($scan);
+                return $scan;
+            });
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($stored);
+            report($e);
+
+            return back()->withErrors(['files' => 'The upload could not be saved. Please try again.']);
+        }
+
+        $this->dispatch($scan);
 
         return redirect()
             ->route('scans.show', $scan)
-            ->with('status', 'Scan finished.');
+            ->with('status', 'Upload saved. Your scan has been submitted.');
     }
 
     /**
@@ -77,7 +94,7 @@ class ScanController extends Controller
     {
         $this->ensureOwner($request, $scan);
 
-        $scan->load('scanFiles.findings');
+        $scan->load('scanFiles.findings.history.user');
 
         return view('scans.show', ['scan' => $scan]);
     }
@@ -89,15 +106,50 @@ class ScanController extends Controller
     {
         $this->ensureOwner($request, $scan);
 
-        Storage::disk('local')->deleteDirectory('scans/'.$scan->id);
+        // Lock against a worker claiming a pending scan during deletion.
+        return DB::transaction(function () use ($request, $scan) {
+            $scan = Scan::whereKey($scan->id)->lockForUpdate()->firstOrFail();
+            if ($scan->status === 'running') {
+                return back()->withErrors(['scan' => 'Wait for this scan to finish before deleting it.']);
+            }
 
-        // The database removes the scan's files and findings with it
-        // (cascadeOnDelete in the migrations).
-        $scan->delete();
+            if (! Storage::disk('local')->deleteDirectory('scans/'.$scan->id)) {
+                return back()->withErrors(['scan' => 'The stored files could not be deleted. Please try again.']);
+            }
 
-        return redirect()
-            ->route('scans.index')
-            ->with('status', 'Scan deleted.');
+            // The database removes the scan's files and findings with it
+            // (cascadeOnDelete in the migrations).
+            $scan->delete();
+            $request->user()->securityEvents()->create(['event_type' => 'Scan #'.$scan->id.' deleted', 'ip_address' => $request->ip()]);
+
+            return redirect()
+                ->route('scans.index')
+                ->with('status', 'Scan deleted.');
+        });
+    }
+
+    public function retry(Request $request, Scan $scan)
+    {
+        $this->ensureOwner($request, $scan);
+        if (! Scan::whereKey($scan->id)->where('status', 'failed')->update([
+            'status' => 'pending', 'started_at' => null, 'completed_at' => null, 'error_message' => null,
+        ])) {
+            return back()->withErrors(['scan' => 'Only failed scans can be retried.']);
+        }
+        $request->user()->securityEvents()->create(['event_type' => 'Scan #'.$scan->id.' retried', 'ip_address' => $request->ip()]);
+        $this->dispatch($scan->refresh());
+
+        return redirect()->route('scans.show', $scan)->with('status', 'Scan submitted again.');
+    }
+
+    private function dispatch(Scan $scan): void
+    {
+        try {
+            RunScan::dispatch($scan->id);
+        } catch (Throwable $e) {
+            report($e);
+            app(ScanService::class)->fail($scan);
+        }
     }
 
     /**

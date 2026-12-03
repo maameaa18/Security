@@ -1,0 +1,75 @@
+/* Page integration; form controls and panels come from the supplied adminHMD template. */
+.homepage-editor-page { font: 16px/1.5 "Segoe UI", Arial, sans-serif; color: #1f2937; min-height:0; min-width:0; max-width:100%; background:transparent; }
+.homepage-editor-page h2,.homepage-editor-page h3 { font-family: inherit; letter-spacing: normal; }
+.homepage-editor-page .page-heading { margin-bottom: 28px; }
+.homepage-editor-page .page-heading .eyebrow { color: #2563eb; font-size: 11px; letter-spacing: .12em; }
+.homepage-editor-page .page-heading h2 { font-size: 25px; font-weight: 650; }
+.homepage-editor-page .page-heading p { font-size: 14px; }
+.homepage-editor-page .editor-layout { display: grid; grid-template-columns: 235px minmax(0,1fr); gap: 24px; align-items: start; }
+.homepage-editor-page .editor-navigation { position: sticky; top: 24px; padding: 18px 12px; min-width:0; }
+.homepage-editor-page .editor-nav-label { padding: 4px 12px 12px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #6b7280; margin: 0; }
+.homepage-editor-page .editor-section-link { display: flex; align-items: center; gap: 12px; padding: 13px 12px; margin: 3px 0; border-radius: 8px; color: #64748b; font-size: 14px; }
+.homepage-editor-page .editor-section-link:hover { background: #f1f5f9; color: #1f2937; }
+.homepage-editor-page .editor-section-link.is-active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+.homepage-editor-page .editor-section-number { margin-left: auto; font-size: 10px; opacity: .7; }
+.homepage-editor-page .editor-publish-note { display: flex; gap: 10px; margin: 24px 10px 2px; padding-top: 20px; border-top: 1px solid #dbe4ef; color: #6b7280; font-size: 12px; }
+.homepage-editor-page .editor-publish-note strong { color: #1f2937; font-size: 12px; display: block; margin-bottom: 5px; }
+.homepage-editor-page .editor-publish-note p { margin: 0; line-height: 1.6; }
+.homepage-editor-page .editor-panels { min-width: 0; }
+.homepage-editor-page .editor-section { padding: 26px; margin-bottom: 24px; scroll-margin-top: 24px; }
+.homepage-editor-page .editor-section[hidden] { display: none !important; }
+.homepage-editor-page .panel-header { align-items: start; border-bottom: 1px solid #edf1f6; padding-bottom: 22px; margin-bottom: 22px; }
+.homepage-editor-page .panel-header p { font-size: 13px; line-height: 1.6; margin-top: 8px; max-width: 480px; }
+.homepage-editor-page .section-title { font-size: 17px; font-weight: 600; }
+.homepage-editor-page .editor-step { color: #94a3b8; font-size: 11px; white-space: nowrap; padding-top: 7px; }
+.homepage-editor-page .editor-field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.homepage-editor-page .form-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.homepage-editor-page .editor-count { font-size: 10px; color: #94a3b8; white-space: nowrap; }
+.homepage-editor-page .form-control { font: 14px/1.6 "Segoe UI", Arial, sans-serif; min-height: 45px; padding: 10px 12px; border-radius: 7px; width: 100%; }
+.homepage-editor-page textarea.form-control { min-height: 115px; resize: vertical; }
+.homepage-editor-page .form-text { font-size: 12px; margin-top: 8px; color: #6b7280; }
+.homepage-editor-page .btn { font-family: inherit; font-size: 13px; font-weight: 600; gap: 8px; padding: 10px 16px; border-radius: 7px; box-shadow: none; transform: none; }
+.homepage-editor-page .btn-outline-primary { background: white; border: 1px solid #dbe4ef; color: #334155; }
+.homepage-editor-page .btn-primary { background: #2563eb; border-color: #2563eb; color: white; }
+.homepage-editor-page .btn-primary:hover { background: #1d4ed8; }
+.homepage-editor-page .editor-savebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; background: white; border: 1px solid #dbe4ef; border-radius: 12px; position: sticky; bottom: 16px; box-shadow: 0 10px 24px #0f172a0f; z-index: 5; }
+.homepage-editor-page .editor-save-state { display: grid; grid-template-columns: 7px 1fr; gap: 2px 9px; align-items: center; font-size: 12px; color: #475569; }
+.homepage-editor-page .editor-state-dot { height: 7px; width: 7px; background: #0f766e; border-radius: 50%; }
+.homepage-editor-page .editor-save-state small { grid-column: 2; font-size: 10px; color: #94a3b8; }
+.homepage-editor-page.is-dirty .editor-state-dot { background: #d97706; }
+@media(max-width:1100px) { .homepage-editor-page .editor-layout { grid-template-columns: 190px minmax(0,1fr); gap: 16px; } }
+@media(max-width:850px) { .homepage-editor-page .editor-layout { grid-template-columns: minmax(0,1fr); } .homepage-editor-page .editor-navigation { position: static; padding: 10px; } .homepage-editor-page .editor-navigation nav { display: flex; overflow: auto; gap: 5px; max-width:100%; } .homepage-editor-page .editor-section-link { white-space: nowrap; } .homepage-editor-page .editor-nav-label,.homepage-editor-page .editor-section-number,.homepage-editor-page .editor-publish-note { display: none; } .homepage-editor-page .editor-section { padding: 20px; } }
+@media(max-width:480px) { .homepage-editor-page .page-heading-copy { align-items: start; } .homepage-editor-page .page-icon { display: none; } .homepage-editor-page .editor-savebar { padding: 14px; bottom: 8px; } .homepage-editor-page .editor-save-state small { display: none; } }
+.homepage-editor-page .branding-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:24px; align-items:start; }
+.homepage-editor-page .branding-upload { display:flex; flex-direction:column; align-items:center; gap:8px; padding:26px 20px; border:1px dashed #b7c9e2; border-radius:10px; background:#f8fafc; }
+.homepage-editor-page .branding-upload > i { color:#2563eb; font-size:32px; }
+.homepage-editor-page .branding-upload strong { font-size:14px; }
+.homepage-editor-page .branding-upload p { color:#64748b; font-size:12px; margin:0 0 8px; }
+.homepage-editor-page .branding-upload .form-control { font-size:12px; min-width:0; }
+.homepage-editor-page .branding-remove { display:flex; align-items:center; gap:10px; font-size:13px; margin-top:22px; padding-top:18px; border-top:1px solid #e2e8f0; cursor:pointer; }
+.homepage-editor-page .branding-remove input { width:16px; height:16px; accent-color:#2563eb; }
+.homepage-editor-page .branding-feedback { color:#64748b; font-size:12px; margin:22px 0; }
+.homepage-editor-page .branding-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #e2e8f0; padding-top:20px; }
+.homepage-editor-page .branding-actions span { font-size:12px; }
+.homepage-editor-page .branding-preview { min-height:145px; border:1px solid #e2e8f0; border-radius:12px; display:flex; align-items:center; justify-content:center; padding:25px; margin-bottom:24px; }
+.homepage-editor-page .branding-preview-label { font-size:10px; font-weight:700; letter-spacing:.08em; color:#64748b; }
+.homepage-editor-page .branding-preview-light { background:#f8fafc; }
+.homepage-editor-page .branding-preview-dark { background:#0c1627; border-color:#0c1627; color:white; }
+.homepage-editor-page .branding-preview-image { max-width:100%; max-height:90px; object-fit:contain; }
+.homepage-editor-page .branding-default { font-size:22px; font-weight:700; display:flex; gap:10px; align-items:center; letter-spacing:-.5px; }
+.homepage-editor-page .branding-default i { color:#ff8615; }
+.homepage-editor-page .branding-tab-preview { display:flex; align-items:center; gap:10px; padding:12px 15px; background:#f1f5f9; border:1px solid #dbe4ef; border-radius:10px 10px 0 0; margin-bottom:14px; font-size:12px; }
+.homepage-editor-page .branding-favicon-preview { width:18px; height:18px; object-fit:contain; }
+.homepage-editor-page .branding-tab-preview > i { margin-left:auto; }
+.homepage-editor-page [hidden] { display:none !important; }
+.homepage-editor-page .appearance-image-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-top:18px; border-top:1px solid #e2e8f0; margin-top:6px; }
+.homepage-editor-page .appearance-image-preview { position:relative; overflow:hidden; border-radius:10px; border:1px solid #dbe4ef; margin-bottom:16px; background:#f1f5f9; }
+.homepage-editor-page .appearance-image-preview img { display:block; width:100%; height:100%; object-fit:cover; }
+.homepage-editor-page .hero-image-preview { aspect-ratio:16/7; }
+.homepage-editor-page .login-image-preview { aspect-ratio:4/3; }
+.homepage-editor-page .login-preview-shade { position:absolute; inset:0; background:linear-gradient(160deg,rgba(185,28,28,.72),rgba(2,6,23,.55)); }
+.homepage-editor-page .login-preview-copy { position:absolute; inset:auto 24px 30px; color:#fff; display:flex; flex-direction:column; gap:8px; }
+.homepage-editor-page .login-preview-copy strong { font-size:26px; }
+.homepage-editor-page .login-preview-copy span { font-size:10px; letter-spacing:.15em; }
+.homepage-editor-page .login-appearance-form { scroll-margin-top:24px; margin-top:24px; }
+@media(max-width:1100px) { .homepage-editor-page .branding-layout { grid-template-columns:minmax(0,1fr); } }

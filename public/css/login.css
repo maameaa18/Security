@@ -1,0 +1,36 @@
+/* SecureScope integration over the original ONJECASA login design. */
+.auth-body { background:#fff; background-image:none; }
+.auth-layout { grid-template-columns:minmax(0,65fr) minmax(0,35fr); }
+.auth-splash { background-image:var(--login-image); }
+.auth-home { color:#fff; text-decoration:none; }
+.auth-home:hover { color:#fff; }
+.auth-content { min-width:0; }
+.auth-title-large { overflow-wrap:anywhere; }
+.auth-brand img { border-radius:12px; }
+.auth-back { display:inline-flex; align-items:center; gap:6px; color:#b91c1c; font-size:12px; text-decoration:none; margin-top:24px; }
+.auth-back:hover,.auth-register a:hover { text-decoration:underline; }
+.auth-register { font-size:.85rem; text-align:center; margin-top:16px; color:var(--admin-muted); }
+.auth-register a { color:#b91c1c; text-decoration:none; font-weight:700; }
+.auth-remember { font-size:.8rem; display:flex; align-items:center; gap:8px; color:var(--admin-muted); margin:0 0 24px; cursor:pointer; }
+.auth-remember input { width:16px; height:16px; accent-color:#b91c1c; }
+.input-group-alternative:focus-within { outline:3px solid #b91c1c22; border-color:#b91c1c; }
+.input-group-alternative .form-control:focus { box-shadow:none; }
+.input-group-alternative.has-error { border-color:#dc2626; }
+.auth-error { color:#b91c1c; font-size:.8rem; margin:6px 0 0; }
+.caps-warning { display:block; color:#b91c1c; }
+.caps-warning[hidden] { display:none; }
+#togglePassword { color:#64748b; border:0; box-shadow:none; }
+.auth-footer { letter-spacing:.08em; line-height:1.7; }
+.btn-login:disabled { opacity:.7; }
+@media(max-width:991.98px) {
+ .auth-layout { grid-template-columns:minmax(0,1fr); }
+ .auth-splash { min-height:340px; padding:24px; }
+ .auth-brand { width:74px; height:74px; margin:0 0 20px auto; position:absolute; right:0; top:0; }
+ .auth-brand img { width:46px; height:46px; }
+ .auth-title-large { font-size:32px; }
+ .auth-subtitle-large { margin-bottom:16px; }
+ .auth-brand-copy { font-size:1rem; max-width:30rem; }
+ .auth-content { padding:32px 24px; }
+ .auth-badge { width:44px; height:44px; }
+}
+@media(prefers-reduced-motion:reduce) { .auth-brand { animation:none; } }
