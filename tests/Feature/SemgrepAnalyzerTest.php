@@ -14,11 +14,6 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
 
-/**
- * Checks for the real analyzer. These run Semgrep itself, so they are
- * skipped on a machine where Semgrep is not installed.
- * Run them with:  php artisan test --filter=SemgrepAnalyzer
- */
 class SemgrepAnalyzerTest extends TestCase
 {
     use RefreshDatabase;
@@ -29,7 +24,6 @@ class SemgrepAnalyzerTest extends TestCase
     {
         parent::setUp();
 
-        // Scans write their temporary files here instead of real storage.
         $this->workDir = sys_get_temp_dir().'/securescope-analyzer-test';
         config(['services.semgrep.work_dir' => $this->workDir]);
         File::deleteDirectory($this->workDir);
@@ -58,8 +52,6 @@ class SemgrepAnalyzerTest extends TestCase
     {
         $this->requireSemgrep();
 
-        // Each rule file has a matching .php file marking which lines must
-        // and must not be flagged (see semgrep/rules).
         $result = Process::timeout(120)->run([
             config('services.semgrep.binary'), '--test', '--metrics=off', '--disable-version-check',
             config('services.semgrep.rules'),
@@ -169,7 +161,6 @@ class SemgrepAnalyzerTest extends TestCase
         try {
             (new SemgrepAnalyzer(rulesPath: '/no/such/rules'))->analyze("<?php\necho 1;\n", 'a.php');
         } catch (RuntimeException) {
-            // Expected; the point is what is left on disk afterwards.
         }
         $this->assertSame([], File::directories($this->workDir));
     }

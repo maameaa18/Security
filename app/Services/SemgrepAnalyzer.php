@@ -8,20 +8,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-/**
- * The real vulnerability analyzer (David).
- *
- * It does not decide what a vulnerability is. That lives in the rule files
- * in semgrep/rules. This class runs the Semgrep engine with those rules on
- * one file, safely, and turns Semgrep's report into findings the scan
- * workflow can store.
- *
- * If anything goes wrong it throws instead of returning an empty list, so a
- * broken scan can never be shown to the user as "no vulnerabilities".
- */
 class SemgrepAnalyzer implements Analyzer
 {
-    /** Our rules use four risk levels; the findings table allows three. */
     private const RISK_TO_SEVERITY = [
         'critical' => 'high',
         'high' => 'high',
@@ -29,7 +17,6 @@ class SemgrepAnalyzer implements Analyzer
         'low' => 'low',
     ];
 
-    /** Fallback when a rule has no risk in its metadata. */
     private const SEMGREP_TO_SEVERITY = [
         'ERROR' => 'high',
         'WARNING' => 'medium',
@@ -58,14 +45,10 @@ class SemgrepAnalyzer implements Analyzer
 
     public function analyze(string $code, string $filename): array
     {
-        // Nothing to analyze, so there is no need to start Semgrep.
         if (trim($code) === '') {
             return [];
         }
 
-        // Semgrep reads files, not strings, so the code is written to a
-        // private folder for the length of the scan. The name is fixed
-        // rather than the uploaded name, which the user controls.
         $dir = $this->workDir.'/'.Str::uuid();
         $target = $dir.'/scan.php';
 
@@ -95,18 +78,10 @@ class SemgrepAnalyzer implements Analyzer
 
             return $this->toFindings($report['results']);
         } finally {
-            // Runs whether the scan worked or not, so no copy of the
-            // uploaded code is left behind.
             File::deleteDirectory($dir);
         }
     }
 
-    /**
-     * Check that Semgrep produced a usable report.
-     *
-     * Parse errors and timeouts can leave gaps in coverage. Reject partial
-     * reports as well as process failures instead of reporting a clean scan.
-     */
     private function readReport(string $output, ?int $exitCode): array
     {
         $report = json_decode($output, true);
@@ -118,7 +93,6 @@ class SemgrepAnalyzer implements Analyzer
         if ($exitCode !== 0) {
             throw new RuntimeException("Semgrep exited unsuccessfully ({$exitCode}).");
         }
-        // Parse errors and timeouts mean coverage is incomplete, even at warning level.
         if (! empty($report['errors'])) {
             throw new RuntimeException('Semgrep could not completely analyze this file.');
         }
@@ -126,7 +100,6 @@ class SemgrepAnalyzer implements Analyzer
         return $report;
     }
 
-    /** Turn Semgrep results into the finding format in App\Contracts\Analyzer. */
     private function toFindings(array $results): array
     {
         $findings = [];
@@ -141,7 +114,6 @@ class SemgrepAnalyzer implements Analyzer
                 $description .= ' ('.$meta['cwe'].')';
             }
 
-            // One finding per rule per line, even if Semgrep matched twice.
             $findings[$ruleId.'|'.$line] = [
                 'rule_id' => $ruleId,
                 'title' => $meta['title'] ?? $ruleId,
@@ -157,10 +129,6 @@ class SemgrepAnalyzer implements Analyzer
         return $findings;
     }
 
-    /**
-     * Semgrep puts the rules folder in front of the id
-     * (e.g. "semgrep.rules.securescope.xss"); keep just "securescope.xss".
-     */
     private function ruleId(string $checkId): string
     {
         return preg_match('/securescope\.[\w-]+$/', $checkId, $match) ? $match[0] : $checkId;
@@ -173,7 +141,6 @@ class SemgrepAnalyzer implements Analyzer
             ?? 'medium';
     }
 
-    /** The rule files wrap long text over several lines; join it back up. */
     private function oneLine(string $text): string
     {
         return trim(preg_replace('/\s+/', ' ', $text));
