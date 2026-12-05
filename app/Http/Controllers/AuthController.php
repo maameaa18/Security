@@ -18,7 +18,13 @@ class AuthController extends Controller
         }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+       'email' => [
+    'required',
+    'email:rfc',
+    'regex:/^[^@\s]+@[^@\s]+\.[^@\s]+$/',
+    'max:255',
+    'unique:users,email',
+],
             'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
         ]);
         $user = DB::transaction(function () use ($data, $request) {
@@ -35,7 +41,15 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
+       $credentials = $request->validate([
+    'email' => [
+        'required',
+        'email:rfc',
+        'regex:/^[^@\s]+@[^@\s]+\.[^@\s]+$/',
+        'max:255',
+    ],
+    'password' => ['required', 'string'],
+]);
         $credentials['email'] = strtolower(trim($credentials['email']));
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => 'The email or password is incorrect.']);

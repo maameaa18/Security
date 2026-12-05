@@ -58,7 +58,48 @@ class CompletedAppTest extends TestCase
             ->assertSessionHasErrors(['email', 'password']);
         $this->assertGuest();
     }
+ public function test_registration_rejects_invalid_email_formats(): void
+{
+    $invalidEmails = [
+        'hello123',
+        'hello@123',
+        'hello@gmail',
+    ];
 
+    foreach ($invalidEmails as $email) {
+        $this->post('/register', [
+            'name' => 'Validation Test',
+            'email' => $email,
+            'password' => 'SecurePassword123',
+            'password_confirmation' => 'SecurePassword123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        $this->assertDatabaseMissing('users', [
+            'email' => $email,
+        ]);
+    }
+}
+public function test_login_rejects_invalid_email_formats(): void
+{
+    $invalidEmails = [
+        'hello123',
+        'hello@123',
+        'hello@gmail',
+    ];
+
+    foreach ($invalidEmails as $email) {
+        $this->post('/login', [
+            'email' => $email,
+            'password' => 'SecurePassword123',
+        ])->assertSessionHasErrors([
+            'email' => 'The email field format is invalid.',
+        ]);
+
+        $this->assertGuest();
+    }
+}
     public function test_login_is_rate_limited(): void
     {
         for ($i = 0; $i < 6; $i++) {
