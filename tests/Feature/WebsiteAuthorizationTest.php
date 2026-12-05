@@ -52,4 +52,18 @@ class WebsiteAuthorizationTest extends TestCase
         ]);
         $this->get(route('homepage.edit'))->assertForbidden();
     }
+
+    public function test_registration_rejects_an_email_with_a_single_label_domain(): void
+    {
+        $this->from(route('register'))->post(route('register'), [
+            'name' => 'David',
+            'email' => 'david@d',
+            'password' => 'ExamplePassword123',
+            'password_confirmation' => 'ExamplePassword123',
+        ])->assertRedirect(route('register'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('users', ['email' => 'david@d']);
+        $this->assertGuest();
+    }
 }

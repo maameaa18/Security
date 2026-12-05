@@ -18,8 +18,10 @@ class AuthController extends Controller
         }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['bail', 'required', 'email', 'max:255', 'regex:/@[^@\s]+\.[^@\s.]+\z/', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
+        ], [
+            'email.regex' => 'Enter an email address with a domain such as example.com.',
         ]);
         $user = DB::transaction(function () use ($data, $request) {
             $user = User::create($data);
